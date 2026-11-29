@@ -3,9 +3,9 @@ resource "google_storage_bucket" "healthier-swap" {
   location      = var.region
   force_destroy = true
 
-labels = {
-  environment = var.environment
-  managed_by  = "terraform"
-}
+  labels = {
+    environment = var.environment
+    managed_by  = "terraform"
+  }
 
 }
