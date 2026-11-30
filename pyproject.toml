@@ -1,0 +1,19 @@
+[project]
+name = "bootcamp-project"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Daniel Zeitoune",email = "daniel.zeitoune81@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb (>=2.0.0,<3.0.0)",
+    "pandas (>=3.1.1,<4.0.0)",
+    "ipykernel (>=7.4.0,<8.0.0)"
+]
+
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
