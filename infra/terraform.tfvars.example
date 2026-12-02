@@ -1,0 +1,4 @@
+project_id   = "your-gcp-project-id"
+region       = "southamerica-eas1"
+environment  = "dev"
+project_name = "healthier-swap"
