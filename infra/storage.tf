@@ -8,4 +8,12 @@ resource "google_storage_bucket" "healthier-swap" {
     managed_by  = "terraform"
   }
 
+  lifecycle_rule {
+    condition {
+      age = 7 # Idade do arquivo em dias
+    }
+    action {
+      type = "Delete"
+    }
+  }
 }
