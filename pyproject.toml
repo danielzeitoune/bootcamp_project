@@ -12,7 +12,8 @@ dependencies = [
     "pandas (>=3.1.1,<4.0.0)",
     "ipykernel (>=7.4.0,<8.0.0)",
     "google-cloud-storage (>=3.17.3,<4.0.0)",
-    "google-cloud-bigquery (>=3.47.1,<4.0.0)"
+    "google-cloud-bigquery (>=3.47.1,<4.0.0)",
+    "dbt-bigquery (>=1.12.5,<2.0.0)"
 ]
 
 

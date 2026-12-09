@@ -7,14 +7,17 @@ def load_to_bigquery(gcs_uri: str, table_id: str) -> int:
     # inicia o client do BigQuery
     client = bigquery.Client()
 
-    # configura o load: substitui a tabela inteira e lê o arquivo como Parquet
-    # (o BigQuery lê o schema de dentro do próprio Parquet)
+    # configura o load e lê o arquivo como Parquet
     job_config = bigquery.LoadJobConfig(
         write_disposition=bigquery.WriteDisposition.WRITE_TRUNCATE,
         source_format=bigquery.SourceFormat.PARQUET,
     )
+    # faz as colunas de lista do Parquet virarem listas simples no BigQuery
+    parquet_options = bigquery.format_options.ParquetOptions()
+    parquet_options.enable_list_inference = True
+    job_config.parquet_options = parquet_options
 
-    # dispara o job de load: o BigQuery lê o arquivo direto do bucket
+    # dispara o job de load e o BigQuery lê o arquivo direto do bucket
     load_job = client.load_table_from_uri(
         gcs_uri, table_id, job_config=job_config
     )

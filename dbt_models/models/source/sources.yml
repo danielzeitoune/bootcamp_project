@@ -1,0 +1,32 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: healthier_swap_raw
+    description: Raw Open Food Facts data (US products), loaded daily from GCS by the ingestion pipeline
+    tables:
+      - name: raw_data
+        identifier: raw_products
+        description: Latest daily snapshot of US products from the Open Food Facts Parquet dump (Hugging Face). Replaced on each load.
+        columns:
+          - name: code
+            description: Product barcode. Used as the product key and as the API lookup parameter (/swap?barcode=)
+            data_tests:
+              - not_null
+              - unique:
+                  config:
+                    severity: warn
+          - name: product_name
+            description: Product names by language (list of lang/text pairs); the 'main' entry is the default name
+          - name: categories_tags
+            description: Category tags of the product (e.g. en:yogurts), from general to specific
+          - name: countries_tags
+            description: Countries where the product is sold (e.g. en:united-states)
+          - name: nutriscore_score
+            description: Nutri-Score numeric score (lower is healthier). Used to rank products
+          - name: nutriscore_grade
+            description: Nutri-Score letter grade (a to e)
+          - name: nutriments
+            description: Nutrient values (list of name/value entries, including per-100g amounts such as sugars, salt and fat)
+          - name: nova_group
+            description: NOVA food processing classification, from 1 (unprocessed or minimally processed) to 4 (ultra-processed). Candidate ranking criterion alongside Nutri-Score
