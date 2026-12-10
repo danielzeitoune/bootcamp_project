@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_products
+    description: >
+      One row per US product from the latest Open Food Facts snapshot.
+      Flattens the raw nested fields (product name and nutrients) into plain columns
+      and removes duplicate barcodes, keeping the most recently modified record.
+    config:
+      materialized: view
+    columns:
+      - name: code
+        description: Product barcode. Unique key of this model and the API lookup parameter (/swap?barcode=)
+        data_tests:
+          - not_null
+          - unique
+      - name: product_name
+        description: Product name in the product's main language (the 'main' entry of the raw name list). Null if no main name exists
+      - name: sugars_100g
+        description: Sugars in grams per 100 g. Null if not reported
+      - name: salt_100g
+        description: Salt in grams per 100 g. Null if not reported
+      - name: fat_100g
+        description: Fat in grams per 100 g. Null if not reported
+      - name: nutriscore_score
+        description: Nutri-Score numeric score (lower is healthier). Used to rank products
+      - name: nutriscore_grade
+        description: Nutri-Score letter grade (a to e); may also contain values such as 'unknown'
+      - name: nova_group
+        description: NOVA food processing classification, from 1 (unprocessed or minimally processed) to 4 (ultra-processed). Candidate ranking criterion alongside Nutri-Score
+      - name: categories_tags
+        description: Category tags of the product (e.g. en:yogurts), from general to specific. Kept as a list for category matching in the intermediate layer

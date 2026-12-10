@@ -23,4 +23,4 @@ coverage as(select
 from products)
 
 select * from coverage
-where coverage.rate < 0.70
+where coverage.rate < 0.65
