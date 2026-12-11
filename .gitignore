@@ -240,3 +240,10 @@ terraform.rc
 # GCP service account keys
 *-key.json
 credentials*.json
+
+# Airflow / Docker
+database/
+logs/
+
+# dbt
+dbt_packages/
