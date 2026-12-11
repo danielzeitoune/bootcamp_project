@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: mart_product_ranking
+    description: >
+      One row per product in the four project categories, ranked by healthiness
+      within its main category. Ranking rule: Nutri-Score grade, then Nutri-Score
+      score, then sugars, salt and fat per 100 g (lower is better; missing nutrients
+      rank last), with the barcode as a final stable tie-breaker. Products without a
+      valid grade (a to e) are kept but not ranked, and are never suggested as swaps.
+      This is the table read by the API.
+    config:
+      materialized: view
+    columns:
+      - name: code
+        description: Product barcode. Unique key of this model and the API lookup parameter (/swap?barcode=)
+        data_tests:
+          - not_null
+          - unique
+      - name: main_category
+        description: The product's main category. Swap alternatives are searched within this category
+        data_tests:
+          - not_null
+      - name: is_ranked
+        description: True if the product has a valid Nutri-Score grade (a to e) and therefore a ranking position
+        data_tests:
+          - not_null
+      - name: category_rank
+        description: Position of the product in its category's healthiness ranking (1 = healthiest). Null for products without a valid Nutri-Score grade
+      - name: product_name
+        description: Product name in the product's main language. Null if no main name exists
+      - name: nutriscore_grade
+        description: Nutri-Score letter grade (a to e); other values mean the product is not ranked
+      - name: nutriscore_score
+        description: Nutri-Score numeric score (lower is healthier). First tie-breaker within a grade
+      - name: sugars_100g
+        description: Sugars in grams per 100 g. Second tie-breaker
+      - name: salt_100g
+        description: Salt in grams per 100 g. Third tie-breaker
+      - name: fat_100g
+        description: Fat in grams per 100 g. Fourth tie-breaker
+      - name: nova_group
+        description: NOVA food processing classification (1 to 4). Informative only; not used in the ranking

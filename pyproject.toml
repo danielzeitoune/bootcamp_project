@@ -6,14 +6,16 @@ authors = [
     {name = "Daniel Zeitoune",email = "daniel.zeitoune81@gmail.com"}
 ]
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.13"
 dependencies = [
     "duckdb (>=2.0.0,<3.0.0)",
     "pandas (>=3.1.1,<4.0.0)",
     "ipykernel (>=7.4.0,<8.0.0)",
     "google-cloud-storage (>=3.17.3,<4.0.0)",
     "google-cloud-bigquery (>=3.47.1,<4.0.0)",
-    "dbt-bigquery (>=1.12.5,<2.0.0)"
+    "dbt-bigquery (>=1.12.5,<2.0.0)",
+    "apache-airflow (>=2.10.4,<3.0.0)",
+    "psycopg2-binary (>=2.9.13,<3.0.0)"
 ]
 
 

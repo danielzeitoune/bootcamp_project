@@ -1,11 +1,12 @@
 version: 2
 
 models:
-  - name: stg_products
+  - name: int_products
     description: >
-      One row per US product from the latest Open Food Facts snapshot.
-      Flattens the raw nested fields (product name and nutrients) into plain columns
-      and removes duplicate barcodes, keeping the most recently modified record.
+      One row per product that belongs to exactly one of the four project categories
+      (breads, yogurts, breakfast cereals, milk substitutes), with its main category.
+      Products found in more than one of the four categories are excluded as ambiguous,
+      so they receive no swap suggestion.
     config:
       materialized: view
     columns:
@@ -14,8 +15,15 @@ models:
         data_tests:
           - not_null
           - unique
+      - name: main_category
+        description: The product's main category, one of the four project categories. Swap alternatives are searched within this category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['en:breads', 'en:yogurts', 'en:breakfast-cereals', 'en:milk-substitutes']
       - name: product_name
-        description: Product name in the product's main language (the 'main' entry of the raw name list). Null if no main name exists
+        description: Product name in the product's main language. Null if no main name exists
       - name: sugars_100g
         description: Sugars in grams per 100 g. Null if not reported
       - name: salt_100g
@@ -28,5 +36,3 @@ models:
         description: Nutri-Score letter grade (a to e); may also contain values such as 'unknown'
       - name: nova_group
         description: NOVA food processing classification, from 1 (unprocessed or minimally processed) to 4 (ultra-processed). Candidate ranking criterion alongside Nutri-Score
-      - name: categories_tags
-        description: Category tags of the product (e.g. en:yogurts), from general to specific. Kept as a list for category matching in the intermediate layer

@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:14 # imagem pronta do Postgres, baixada do Docker Hub
+    environment: # cria o banco, o usuário e a senha na primeira vez que sobe
+      - POSTGRES_DB=db
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=$POSTGRES_PASSWORD
+    healthcheck: # considera o Postgres pronto quando ele aceita conexões
+      test: ["CMD-SHELL", "pg_isready -d db -U airflow || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes: # guarda os dados na VM, para não sumirem quando o container for recriado
+      - ./database:/var/lib/postgresql/data
+    ports: # porta 5433 da VM -> 5432 do container (para acessar pelo DBeaver)
+      - "5433:5432"
+    restart: always
+
+  scheduler:
+    build: . # constrói a imagem a partir do Dockerfile desta pasta
+    command: poetry run airflow scheduler # liga o scheduler
+    restart: on-failure # se cair com erro, liga de novo
+    depends_on:
+      postgres:
+        condition: service_healthy # só liga quando o Postgres passar no healthcheck
+    healthcheck: # confere se o scheduler continua dando sinal de vida no banco
+      test: ["CMD-SHELL", "poetry run airflow jobs check --job-type SchedulerJob --local || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:$POSTGRES_PASSWORD@postgres:5432/db # conexão com o banco de metadados
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor # várias tasks em paralelo, numa máquina só
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False # sem os DAGs de exemplo
+    volumes: # pastas da VM que o container enxerga
+      - ./dags:/app/airflow/dags
+      - ./data:/app/airflow/data
+      - ./logs:/app/airflow/logs
+
+  webserver:
+    build: . # mesma imagem do scheduler
+    command: scripts/entrypoint.sh # prepara o banco, cria o usuário e liga a UI
+    restart: on-failure
+    depends_on:
+      postgres:
+        condition: service_healthy # só liga quando o Postgres estiver pronto
+    healthcheck: # faz uma requisição à própria UI para ver se ela responde
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8080/health')\" || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    environment:
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:$POSTGRES_PASSWORD@postgres:5432/db
+      - AIRFLOW__CORE__EXECUTOR=LocalExecutor
+      - AIRFLOW__CORE__LOAD_EXAMPLES=False
+    volumes:
+      - ./dags:/app/airflow/dags
+      - ./data:/app/airflow/data
+      - ./logs:/app/airflow/logs
+    ports: # porta 8080 da VM -> 8080 do container (a UI do Airflow)
+      - "8080:8080"
