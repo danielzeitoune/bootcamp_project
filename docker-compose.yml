@@ -32,10 +32,14 @@ services:
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:$POSTGRES_PASSWORD@postgres:5432/db # conexão com o banco de metadados
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor # várias tasks em paralelo, numa máquina só
       - AIRFLOW__CORE__LOAD_EXAMPLES=False # sem os DAGs de exemplo
+      - PYTHONPATH=/app/airflow
+      - GCS_BUCKET_NAME=${GCS_BUCKET_NAME}
+      - BQ_RAW_TABLE_ID=${BQ_RAW_TABLE_ID}
     volumes: # pastas da VM que o container enxerga
       - ./dags:/app/airflow/dags
       - ./data:/app/airflow/data
       - ./logs:/app/airflow/logs
+      - ./ingestion:/app/airflow/ingestion
 
   webserver:
     build: . # mesma imagem do scheduler
@@ -54,9 +58,11 @@ services:
       - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:$POSTGRES_PASSWORD@postgres:5432/db
       - AIRFLOW__CORE__EXECUTOR=LocalExecutor
       - AIRFLOW__CORE__LOAD_EXAMPLES=False
+      - PYTHONPATH=/app/airflow
     volumes:
       - ./dags:/app/airflow/dags
       - ./data:/app/airflow/data
       - ./logs:/app/airflow/logs
+      - ./ingestion:/app/airflow/ingestion
     ports: # porta 8080 da VM -> 8080 do container (a UI do Airflow)
       - "8080:8080"

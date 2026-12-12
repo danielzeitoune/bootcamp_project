@@ -7,7 +7,8 @@ from pathlib import Path
 # template oficial GCP
 def upload_blob(bucket_name, source_file_name, run_date):
     """Uploads a file to the bucket."""
-
+    if isinstance(run_date, str):
+        run_date = date.fromisoformat(run_date)
     # pega só o nome do arquivo dentro do caminho dele para ser usado no blob name
     file_name = Path(source_file_name).name
     # caminho do arquivo no bucket, com a data do conteúdo
@@ -29,7 +30,7 @@ def upload_blob(bucket_name, source_file_name, run_date):
 
 
 if __name__ == "__main__":
-    bucket_name = os.getenv("GCS_BUCKET_NAME")
+    bucket_name = os.environ("GCS_BUCKET_NAME")
     run_date = date(2026, 12, 4)  # dia em que o food_us.parquet foi extraído
     gcs_uri = upload_blob(bucket_name, "data/food_us.parquet", run_date)
     print(gcs_uri)
