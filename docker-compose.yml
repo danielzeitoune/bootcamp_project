@@ -36,11 +36,14 @@ services:
       - GCS_BUCKET_NAME=${GCS_BUCKET_NAME}
       - BQ_RAW_TABLE_ID=${BQ_RAW_TABLE_ID}
       - GOOGLE_APPLICATION_CREDENTIALS=/app/airflow/credentials/gcp-key.json
+      - DBT_PROFILES_DIR=/app/airflow/dbt_models
+
     volumes: # pastas da VM que o container enxerga
       - ./dags:/app/airflow/dags
       - ./data:/app/airflow/data
       - ./logs:/app/airflow/logs
       - ./ingestion:/app/airflow/ingestion
+      - ./dbt_models:/app/airflow/dbt_models
       - ${HOME}/.gcp/healthier-swap-pipeline-key.json:/app/airflow/credentials/gcp-key.json:ro
 
   webserver:

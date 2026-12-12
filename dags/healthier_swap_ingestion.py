@@ -38,7 +38,7 @@ with DAG(
         task_id='load',
         python_callable=load_to_bigquery,
         op_kwargs={
-            'load_to_bigquery': "{{ ti.xcom_pull(task_ids='upload') }}",
+            'gcs_uri': "{{ ti.xcom_pull(task_ids='upload') }}",
             'table_id': os.environ['BQ_RAW_TABLE_ID'],
         },
     )

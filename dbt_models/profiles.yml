@@ -1,0 +1,11 @@
+dbt_models:            # tem que bater com o profile: do dbt_project.yml
+  target: prod
+  outputs:
+    prod:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS') }}"
+      project: wagon-bootcamp-0901
+      dataset: healthier_swap_processed
+      location: southamerica-east1
+      threads: 4
