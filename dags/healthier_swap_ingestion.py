@@ -3,6 +3,8 @@ import os
 import pendulum
 from airflow import DAG
 from airflow.operators.python import PythonOperator
+from airflow.operators.bash import BashOperator
+
 
 from ingestion.extract import extract_us_products
 from ingestion.upload import upload_blob
@@ -43,4 +45,9 @@ with DAG(
         },
     )
 
-    extract_task >> upload_task >> load_task
+    dbt_task = BashOperator(
+        task_id='dbt_build',
+        bash_command='dbt build --project-dir /app/airflow/dbt_models',
+    )
+
+    extract_task >> upload_task >> load_task >> dbt_task
