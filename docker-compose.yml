@@ -35,11 +35,13 @@ services:
       - PYTHONPATH=/app/airflow
       - GCS_BUCKET_NAME=${GCS_BUCKET_NAME}
       - BQ_RAW_TABLE_ID=${BQ_RAW_TABLE_ID}
+      - GOOGLE_APPLICATION_CREDENTIALS=/app/airflow/credentials/gcp-key.json
     volumes: # pastas da VM que o container enxerga
       - ./dags:/app/airflow/dags
       - ./data:/app/airflow/data
       - ./logs:/app/airflow/logs
       - ./ingestion:/app/airflow/ingestion
+      - ${HOME}/.gcp/healthier-swap-pipeline-key.json:/app/airflow/credentials/gcp-key.json:ro
 
   webserver:
     build: . # mesma imagem do scheduler

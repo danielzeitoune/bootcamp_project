@@ -247,3 +247,5 @@ logs/
 
 # dbt
 dbt_packages/
+
+.tmp/
