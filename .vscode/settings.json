@@ -1,0 +1,8 @@
+{
+  "dbt.environmentVariables": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "/home/danie/.gcp/healthier-swap-pipeline-key.json"
+  },
+  "terminal.integrated.env.linux": {
+    "GOOGLE_APPLICATION_CREDENTIALS": "/home/danie/.gcp/healthier-swap-pipeline-key.json"
+  }
+}

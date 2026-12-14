@@ -21,6 +21,8 @@ models:
         description: The product's main category. Swap alternatives are searched within this category
         data_tests:
           - not_null
+      - name: categories_tags  # <- nova
+        description: All category tags of the product, from general to specific. Used by the API to order swap candidates by similarity (number of tags in common with the scanned product)
       - name: is_ranked
         description: True if the product has a valid Nutri-Score grade (a to e) and therefore a ranking position
         data_tests:

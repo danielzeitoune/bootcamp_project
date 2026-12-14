@@ -6,7 +6,8 @@ SELECT  code,
         nutriscore_score,
         nutriscore_grade,
         nova_group,
-        main_category
+        main_category,
+        categories_tags
     FROM {{ ref("stg_products") }},
     UNNEST(categories_tags) AS main_category
     WHERE 1=1

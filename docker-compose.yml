@@ -37,6 +37,8 @@ services:
       - BQ_RAW_TABLE_ID=${BQ_RAW_TABLE_ID}
       - GOOGLE_APPLICATION_CREDENTIALS=/app/airflow/credentials/gcp-key.json
       - DBT_PROFILES_DIR=/app/airflow/dbt_models
+      - DBT_TARGET_PATH=/tmp/dbt/target
+      - DBT_LOG_PATH=/tmp/dbt/logs
 
     volumes: # pastas da VM que o container enxerga
       - ./dags:/app/airflow/dags

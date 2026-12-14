@@ -1,0 +1,40 @@
+version: 2
+
+models:
+  - name: int_products
+    description: >
+      One row per product that belongs to exactly one of the four project categories
+      (breads, yogurts, breakfast cereals, milk substitutes), with its main category.
+      Products found in more than one of the four categories are excluded as ambiguous,
+      so they receive no swap suggestion.
+    config:
+      materialized: view
+    columns:
+      - name: code
+        description: Product barcode. Unique key of this model and the API lookup parameter (/swap?barcode=)
+        data_tests:
+          - not_null
+          - unique
+      - name: main_category
+        description: The product's main category, one of the four project categories. Swap alternatives are searched within this category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['en:breads', 'en:yogurts', 'en:breakfast-cereals', 'en:milk-substitutes']
+      - name: categories_tags  # <- nova
+        description: All category tags of the product, from general to specific (e.g. en:dairies, en:yogurts, en:greek-style-yogurts). Used by the API to measure similarity between products, so swaps favour products with more tags in common
+      - name: product_name
+        description: Product name in the product's main language. Null if no main name exists
+      - name: sugars_100g
+        description: Sugars in grams per 100 g. Null if not reported
+      - name: salt_100g
+        description: Salt in grams per 100 g. Null if not reported
+      - name: fat_100g
+        description: Fat in grams per 100 g. Null if not reported
+      - name: nutriscore_score
+        description: Nutri-Score numeric score (lower is healthier). Used to rank products
+      - name: nutriscore_grade
+        description: Nutri-Score letter grade (a to e); may also contain values such as 'unknown'
+      - name: nova_group
+        description: NOVA food processing classification, from 1 (unprocessed or minimally processed) to 4 (ultra-processed). Informative only; not used in the ranking  # <- antes dizia "candidate ranking criterion"
